@@ -577,3 +577,14 @@ Two caveats to keep with this:
 
 1. **The catalogue now advertises the inflated number.** `529/mo` is `195` (`0.0.0-stage` stub) + `137` (`0.2.2`, deprecated) + `197` (real). pi.dev shows the total; the badge in the READMEs shows the same total. Nothing in npm's API separates "installs of a usable version" for a headline figure.
 2. **The lag is ~1 hour, not minutes.** Observed between 04:49Z and 05:42Z after the 04:39Z publish. Do not conclude the catalogue is broken from a check taken minutes after a release.
+
+### Listed is not the same as visible (2 Dec, 06:10Z)
+
+Asked again "why is my package not on pi.dev/packages" while `pi-lean-ctx` (18 min old) was on screen. Measured answer:
+
+- The package **is** on the listing: `/packages?page=74`, immediately below `tempguru-pi`, printed as `@vasanthsaravanan/pi-subagent-cascade … 529/mo · 1h ago · extension`. That is roughly **#3,680 of 5,737** packages.
+- The default sort is **Most downloads**, so that is page 74 of 115. Downloads fall ~0.19 per position in that band (571/mo on page 70 → 474/mo on page 80), which is why the page number looks arbitrary.
+- The **"Recently published" strip holds only the last ~8 modified packages** — at 06:10Z those were 18 m, 22 m, 25 m, 33 m old. A publish is visible there for well under an hour, then it drops out even though the listing entry stays.
+- `pi-lean-ctx` looked "listed" only because it was still inside that strip window.
+
+So the three visibility surfaces are independent: the strip (minutes), search/filter (once re-ingested), and the ranked listing (sorted by downloads, page ~74). Before 05:42Z today the package was on none of them; after the re-ingest it is on all three. Nothing else is owed to the catalogue owner — the ranking is downloads, and per §18 the honest number is ~200/mo, not 529.
