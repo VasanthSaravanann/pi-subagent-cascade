@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- README badges: `npm/v` and `npm/dm` shields.io badges for the package, so the documented version and monthly download count track npm instead of being hand-typed. Docs only; no code or behaviour change.
+
 ## [0.2.3] - 2026-11-27
 
 ### Fixed

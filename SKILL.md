@@ -185,6 +185,7 @@ Toolchains on this machine: `node 23.9`, `python3 3.15`, `cargo 1.100`, `jq`, `g
 | Wipe + restore | project dir found emptied except `node_modules`; code restored from `origin`, `SKILL.md`/`execution-plan.md`/`subagent_routers.md` rebuilt byte-exact from a session transcript, `plan.md`/`protocol .md` lost |
 | Publish | 2FA-staged on first attempts; `0.2.2` burned, `0.2.3` published and approved; verified by installing the registry tarball and running `fixtures/rust-t0` (`t0 PASS $0.00245`) |
 | Catalogue check (2 Dec) | pi.dev page exists but shows `Downloads: not available`; package absent from the 5,737-package listing because the row was ingested before npm had download data (§16) |
+| Badges (2 Dec) | `npm/v` + `npm/dm` shields in the package README and the profile README; verified serving `v0.2.3` and `529/month` |
 
 Commits: `a70edbc` `51a564c` `b19b28b` (scaffold, hygiene guard, manifest) → `053467c` (runner) → `e693957` (tests) → `8287720` (docs + skill) → `099d11a` (stats fix). Tag `v0.1.0`.
 
@@ -449,4 +450,6 @@ Unproven: whether the gallery refreshes a known package's download figure on a s
 
 ### Distribution side effect
 
-`~/Desktop/VasanthSaravanann/README.md` (the GitHub profile) now carries live shields.io badges instead of a hand-typed version: `npm/v` and `npm/dm` for `@vasanthsaravanan/pi-subagent-cascade`, so the version and the monthly download count track npm with no edit. Verified serving `npm: v0.2.3` and `downloads: 529/month`. `img.shields.io/npm/dt` (all-time) 301s and is not used.
+`~/Desktop/VasanthSaravanann/README.md` (the GitHub profile) and this repo's `README.md` now carry live shields.io badges instead of a hand-typed version: `npm/v` and `npm/dm` for `@vasanthsaravanan/pi-subagent-cascade`, so the version and the monthly download count track npm with no edit. Verified serving `npm: v0.2.3` and `downloads: 529/month`. `img.shields.io/npm/dt` (all-time) 301s and is not used.
+
+The package README change is a real (docs-only) diff, so it is the natural content of the `0.2.4` patch release that §16 recommends for forcing a catalogue re-ingest — one action fixes both the stale README header on npm and the missing pi.dev listing. The badge edit alone does not change registry `modified` until it is published.

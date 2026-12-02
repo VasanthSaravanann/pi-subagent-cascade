@@ -1,5 +1,7 @@
 # @vasanthsaravanan/pi-subagent-cascade
 
+[![npm version](https://img.shields.io/npm/v/@vasanthsaravanan/pi-subagent-cascade?style=flat-square)](https://www.npmjs.com/package/@vasanthsaravanan/pi-subagent-cascade) [![npm downloads per month](https://img.shields.io/npm/dm/@vasanthsaravanan/pi-subagent-cascade?style=flat-square)](https://www.npmjs.com/package/@vasanthsaravanan/pi-subagent-cascade)
+
 Cheap-to-frontier model escalation for delegated Pi work, gated by your own test suite.
 
 **Published:** [`@vasanthsaravanan/pi-subagent-cascade@0.2.3`](https://www.npmjs.com/package/@vasanthsaravanan/pi-subagent-cascade). The `0.2.3` tarball on the registry is byte-identical to the artifact verified at release (shasum `e7513201…a3b313`), was installed from npm, and ran a live cascade. Doc-only commits after that tag are not in the published tarball until the next release.
