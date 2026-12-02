@@ -525,3 +525,35 @@ Findings:
 - Tests: 82, `npm run check` green. Fixtures: 8, every preflight and ladder branch.
 - Spend today: `$0.02804` over 9 ledger rows (ledger has 56 rows total).
 - Open: pi.dev re-crawl (§16); the `apply` guard for a tree dirtied mid-run is documented but not fixture-tested; Windows still unclaimed.
+
+## 18. Release discipline — the 0.2.4/0.2.5 churn (2 Dec 2026)
+
+Two versions went out 7 min 37 s apart (`0.2.4` at 04:31:41Z, `0.2.5` at 04:39:18Z). That was avoidable and it is the process failure of this session, not a product one.
+
+What each version actually was:
+
+| Version | Defect | Was a *limitation* fixed? |
+|---|---|---|
+| `0.2.4` | A gate already green at HEAD could be routed and billed (`$0.00271` for a no-op PASS) | No — behaviour and spend |
+| `0.2.5` | `apply` was documented and implemented but absent from the tool schema, so no model could set it | No — the shipped API was unusable as documented |
+
+The mistake: `0.2.4` was published before the registry copy was exercised end to end. The `apply` defect was observable *at the moment of publishing* (`pi install` + one fixture run would have shown the model dropping the flag), and it was found six minutes later. Both should have been one release.
+
+Rule adopted (add to the four-line step template in §15):
+
+- **Publish is the last step of a verified artifact, not the first step of testing it.** Exercise the *registry* copy (`npm pack` from the registry, `pi -ne -e <extracted>`, one fixture per branch) while the version number is still unpublished, then publish once.
+- **If a defect is found within one working session of a publish, prefer a superseding release to a second number.** One release per session; multiple numbers per session means the verification step was skipped, not that the bug was subtle.
+
+Cleanup: `0.2.4` is **deprecated** (not unpublished) with the reason in the deprecation message, the same treatment `0.2.2` got. `npm unpublish` stays a 72-hour window and a destructive act; deprecation is reversible and keeps the changelog truthful.
+
+### Evidence note on the download number (for §16 and the README)
+
+The 529 "monthly downloads" decomposes exactly by version for the same window:
+
+```
+0.0.0-stage  195   (the 2FA holding version — never a real install)
+0.2.2        137   (deprecated minutes after 0.2.3 shipped)
+0.2.3        197   (the only version anyone could have used before today)
+```
+
+`195 + 137 + 197 = 529`. So the only figure that ever meant "someone installed this tool" was ~197/month, and a third of the headline number was a stub npm resolved during the staged publish. Anyone quoting the headline is quoting a publish artefact.
