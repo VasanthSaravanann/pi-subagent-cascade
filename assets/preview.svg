@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Menlo, ui-monospace, monospace">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10141c"/>
+      <stop offset="1" stop-color="#080a0f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- header -->
+  <text x="72" y="96" fill="#e8edf5" font-size="40" font-weight="700" letter-spacing="-0.5">pi-subagent-cascade</text>
+  <text x="72" y="132" fill="#6f7c90" font-size="21">cheap → frontier, gated by your own test suite</text>
+
+  <!-- terminal card -->
+  <rect x="72" y="176" width="1056" height="382" rx="14" fill="#0b0e14" stroke="#1f2733"/>
+  <rect x="72" y="176" width="1056" height="44" rx="14" fill="#141a24"/>
+  <rect x="72" y="206" width="1056" height="14" fill="#141a24"/>
+  <circle cx="100" cy="198" r="6" fill="#3a4454"/>
+  <circle cx="122" cy="198" r="6" fill="#3a4454"/>
+  <circle cx="144" cy="198" r="6" fill="#3a4454"/>
+  <text x="180" y="204" fill="#67748a" font-size="16">your-repo — git tree clean, gate red at HEAD</text>
+
+  <!-- transcript -->
+  <text x="104" y="266" fill="#6f7c90" font-size="19">›</text>
+  <text x="130" y="266" fill="#cfd8e6" font-size="19">use routed_subagent — gate "cargo test --quiet", expect "red"</text>
+
+  <text x="104" y="322" fill="#8b98ac" font-size="18">Task mx5mvuno-bbb8 passed the gate on <tspan fill="#8ce0a0" font-weight="700">t0</tspan> after 1 attempt(s); total $0.00459.</text>
+  <text x="104" y="356" fill="#8b98ac" font-size="18">Patch applied in place: /Users/you/your-repo</text>
+
+  <text x="104" y="412" fill="#cfd8e6" font-size="18">  t0         <tspan fill="#8ce0a0" font-weight="700">PASS</tspan>             $0.00459</text>
+  <text x="104" y="440" fill="#3f4a5c" font-size="18">  t0-repair  —                not needed</text>
+  <text x="104" y="468" fill="#3f4a5c" font-size="18">  t1         —                not needed</text>
+
+  <line x1="104" y1="492" x2="1096" y2="492" stroke="#1f2733"/>
+  <text x="104" y="524" fill="#5d6a7e" font-size="16">each attempt in its own worktree · gate run by the host · cost from the child's usage</text>
+
+  <!-- footer -->
+  <text x="72" y="600" fill="#4d586a" font-size="17">pi install npm:@vasanthsaravanan/pi-subagent-cascade</text>
+  <text x="1128" y="600" fill="#4d586a" font-size="17" text-anchor="end">routed_subagent · gate-verified</text>
+</svg>

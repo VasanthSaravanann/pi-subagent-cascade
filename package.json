@@ -1,6 +1,6 @@
 {
   "name": "@vasanthsaravanan/pi-subagent-cascade",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Gate-verified cheap-to-frontier subagent escalation for pi-subagents, with a JSONL cost ledger.",
   "license": "MIT",
   "author": "Vasanth Saravanan",
@@ -24,11 +24,12 @@
     "url": "https://github.com/VasanthSaravanann/pi-subagent-cascade/issues"
   },
   "pi": {
-    "extensions": [
-      "./src/index.ts"
-    ],
+    "image": "https://raw.githubusercontent.com/VasanthSaravanann/pi-subagent-cascade/main/assets/preview.png",
     "skills": [
       "./skills"
+    ],
+    "extensions": [
+      "./src/index.ts"
     ]
   },
   "files": [
@@ -36,6 +37,7 @@
     "scripts",
     "fixtures",
     "skills",
+    "assets",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.6] - 2026-12-02
+
+### Added
+
+- **Gallery preview.** `pi.image` points at `assets/preview.png` (1200×630, generated from a real `routed_subagent` result with `assets/preview.svg` + headless Chrome), so the package card on [pi.dev/packages](https://pi.dev/packages) is no longer text-only. `assets/` is in the published tarball.
+
+### Changed
+
+- Nothing in the tool. This release exists because a registry change is what triggers the catalogue to re-crawl (SKILL.md §16), and the preview only appears after one.
+
 ## [0.2.5] - 2026-12-02
 
 ### Fixed
