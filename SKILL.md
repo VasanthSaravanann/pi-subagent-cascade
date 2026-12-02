@@ -377,7 +377,8 @@ npm view @vasanthsaravanan/pi-subagent-cascade@<v> dist.shasum
 - **Registry cache:** `curl`/`npm view` kept reporting only `0.0.0-stage` for ~10 minutes after the publish was approved. A cache-busted request (`?t=<epoch>`) showed the new versions immediately; do not conclude a publish failed from a cached packument.
 - **Recovery note (27 Nov, kept for the lesson):** the project directory was wiped except `node_modules` — no `.git`, no source. Code came back from `origin` (tags v0.1.0 … v0.2.3); `SKILL.md`, `execution-plan.md` and `subagent_routers.md` were reconstructed byte-exactly from a pi session transcript. `plan.md` and `protocol .md` were unrecoverable and are superseded. **`SKILL.md` is now tracked** (27 Nov) after that incident, so a fresh clone restores the context (§15). The `~/Desktop/pi-subagent-cascade-notes/` folder was retired once this file absorbed the drafts' remaining value: a second copy outside git only goes stale.
 - Windows is unclaimed, not fixed: `sh -c` gates and process-group SIGKILL are POSIX. Deliberately absent from CI.
-- **pi.dev catalogue listing is missing (§16).** The package has a gallery page but no download figure, so it is excluded from `/packages` browsing and search. Cheapest fix is a patch release to force re-ingest; the npm numbers themselves are correct and always were.
+- **pi.dev catalogue listing is missing (§16).** The package has a gallery page but no download figure, so it is excluded from `/packages` browsing and search. `0.2.4` was staged on 2 Dec as the re-ingest trigger (§17); approval is pending, so the test of this hypothesis has not run yet.
+- **0.2.4 is staged, not released.** `latest` is still `0.2.3`; a human must approve the staged publish in the npm UI (§13.2). Everything else for the release is done: fix, fixtures, 81 tests, tag, push.
 - **`apply` is invisible in the summary's first line (2 Dec).** The result text begins `Task … passed the gate on t0 …` whether or not the patch was applied; the `Applied in place: …` line is the fifth. A parent agent told to "print the outcome line" therefore produces a PASS report over an unmodified tree — observed once. Also note `apply` arriving as the string `"true"` still validates, so the value reaching `applyPatch` is not always a JSON boolean. Cheap fix: put `applied` in the first line, and coerce the flag explicitly.
 - **`node_modules` empties itself between sessions** (twice now: 27 Nov wipe, 2 Dec). Nothing in `npm ls` is installed, so a fresh clone/checkout cannot run `npm run check` until `npm install`. Not a code defect, but it is the first thing that makes the artifact look broken.
 - Known production gaps, in order: the lock is machine-wide rather than per repo; no stale-worktree sweep after a hard kill; the gate is an exit code, so a deleted/skipped test still passes; no steering, resume, or crash recovery.
@@ -456,3 +457,39 @@ Unproven: whether the gallery refreshes a known package's download figure on a s
 `~/Desktop/VasanthSaravanann/README.md` (the GitHub profile) and this repo's `README.md` now carry live shields.io badges instead of a hand-typed version: `npm/v` and `npm/dm` for `@vasanthsaravanan/pi-subagent-cascade`, so the version and the monthly download count track npm with no edit. Verified serving `npm: v0.2.3` and `downloads: 529/month`. `img.shields.io/npm/dt` (all-time) 301s and is not used.
 
 The package README change is a real (docs-only) diff, so it is the natural content of the `0.2.4` patch release that §16 recommends for forcing a catalogue re-ingest — one action fixes both the stale README header on npm and the missing pi.dev listing. The badge edit alone does not change registry `modified` until it is published.
+
+## 17. 0.2.4 — a fixture that found a bug in the shop window (2 Dec 2026)
+
+The README claimed *"each ladder branch has a reproducible fixture"* and the verification table carried a `(baseline)` row with no fixture behind it. Writing the missing fixture (`fixtures/already-green`, a green-at-HEAD repo) exposed a real spend defect on the first run:
+
+| Time | Action | Result |
+|---|---|---|
+| 15:24 | `fixtures/already-green`, `expect:"green"`, gate already passing at HEAD | **`t0 PASS`, `$0.00271` spent**, no changes produced |
+| 15:26 | Read `src/index.ts:172` | guard was hardcoded `expect === "red" && baselineGreen`; `expect:"green"` + green HEAD matched neither refusal and fell through to the ladder |
+| 15:27 | Extracted `preflightDecision(expect, baselineGreen)` into `policy.ts`, wired into the tool, 3 unit tests | 81/81 tests, `tsc --noEmit` clean |
+| 15:28 | Re-ran the fixture through the local package (`pi -ne -e .`) | `Nothing to fix: the gate … already passes at HEAD.` — no ledger row, `$0`, tree untouched |
+| 15:28 | `fixtures/baseline` (red at HEAD, `expect:"green"`) through the local package | `PREEXISTING`, 1 row `tier=baseline costUsd=0`, `gateExit 101`, no model |
+| 15:29 | `npm run check` | 81 tests, 19 → 21 tarball files (the two new fixtures) |
+| 15:30 | `npm publish --access public` | **202 staged**, `latest` still `0.2.3`, `versions` unchanged after 60 s |
+
+Facts worth keeping:
+
+1. **A green gate was billable.** `expect:"green"` is the default, so the common "make these tests stay green" call on a repo that was *already* green paid `$0.00271` for a no-op PASS. Everything the tool claims about not spending on `PREEXISTING` was true only in the other direction.
+2. **A fixture is a test of the README, not just of the code.** The sentence "each ladder branch has a reproducible fixture" was false for the baseline row; making it true found the defect. Keep the claim and the fixture in the same commit.
+3. **`pi -e <path>` collides with an installed copy** of the same package: `Tool "routed_subagent" conflicts with …`. Use `pi -ne -e <path>` to load only the local extension. This is the only way to exercise unreleased code without unpublishing or editing `settings.json`.
+4. **The staged-publish wall is unchanged** (§13.2): `202` + "being processed", `latest` not moved, `/-/stage` still reports `{"items":[],"total":0}` while a stage exists. Approval is a browser action; a token cannot self-approve.
+
+Verification command that does not need a release:
+
+```bash
+sh fixtures/already-green/setup.sh && cd /tmp/cascade-verify/c7
+pi -ne -e /path/to/pi-subagent-cascade -p 'Call routed_subagent with gate "cargo test --quiet" and expect "green".'
+# expect: "Nothing to fix … nothing was spent.", 0 new ledger rows
+```
+
+### State at the end of this session
+
+- Git: `9a0eada` (fix + fixtures + tests), `cae2838` (release 0.2.4), tag `v0.2.4` pushed.
+- npm: **0.2.4 is staged, not released.** `latest` is `0.2.3`. Approve the staged publish in the npm UI, then `curl "https://registry.npmjs.org/@vasanthsaravanan%2Fpi-subagent-cascade?t=$(date +%s)"` should show `0.2.4` and a new `time.modified`.
+- Local tarball shasum for the upload: `71385b3f833746c3331c6f025a76e7962ba2c5d5`, 21 files, 32.0 kB.
+- After approval: install from the registry, re-run `fixtures/rust-t0` and `fixtures/already-green` against the *registry* copy, then re-check §16 — the publish changes `modified`, which is the event the pi.dev catalogue is expected to re-ingest on.
