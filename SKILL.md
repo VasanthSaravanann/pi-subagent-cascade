@@ -588,3 +588,39 @@ Asked again "why is my package not on pi.dev/packages" while `pi-lean-ctx` (18 m
 - `pi-lean-ctx` looked "listed" only because it was still inside that strip window.
 
 So the three visibility surfaces are independent: the strip (minutes), search/filter (once re-ingested), and the ranked listing (sorted by downloads, page ~74). Before 05:42Z today the package was on none of them; after the re-ingest it is on all three. Nothing else is owed to the catalogue owner — the ranking is downloads, and per §18 the honest number is ~200/mo, not 529.
+
+### 0.2.6 — front page at last, and the two crawl paths (2 Dec, 06:07Z)
+
+Asked a third time "I should see my package on pi.dev/packages". The answer was to give the catalogue something new to index: `0.2.6` ships a gallery preview (`pi.image`, `assets/preview.png`, 1200×630, rendered from `assets/preview.svg` with headless Chrome at `--window-size=1200,630`; `qlmanage` was rejected because it renders square and upscales the SVG to 1200×1200).
+
+Result, 15 minutes after the 05:51:46Z publish:
+
+```
+/ · Recently published
+  14m ago  @vasanthsaravanan/pi-subagent-cascade
+           Gate-verified cheap-to-frontier subagent escalation for pi-subagents,
+           with a JSONL cost ledger.
+```
+
+The package is now on the **front page** of pi.dev/packages, between `@hex4c59/pi-ext-code-cards` (15 m) and `@anfilat/bit-by-bit`.
+
+What the same check showed about the crawler, which is the reusable part:
+
+| Surface | 15 min after publish | Lag |
+|---|---|---|
+| Front-page "Recently published" strip | **updated** | ~15 min |
+| Ranked listing entry (`?name=`) | present | minutes |
+| Detail page version / downloads / preview image | still `0.2.5`, `529/mo`, no image | **~70 min** (0.2.4→0.2.5 took the same) |
+
+So there are two paths: a fast one that tracks `time.modified` for the strip and listing, and a slow one that refreshes the detail page's version, download figures and preview media. A release is "on the site" long before its own page admits it. Do not re-release in that window (that is how 0.2.4 happened).
+
+Preview generation, reproducible:
+
+```bash
+cd assets
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu \
+  --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+  --screenshot=$PWD/preview.png "file://$PWD/preview.html"   # html: <img src="preview.svg" width=1200 height=630>
+```
+
+`pi.image` must be an **absolute https URL** — the registry packuments that carry one (e.g. `billion-context`) point at `raw.githubusercontent.com`, and a relative path is not resolved by the catalogue. The URL has to be live *before* `npm publish`, so the asset commit is pushed first.
