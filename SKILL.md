@@ -381,6 +381,7 @@ npm view @vasanthsaravanan/pi-subagent-cascade@<v> dist.shasum
 - Windows is unclaimed, not fixed: `sh -c` gates and process-group SIGKILL are POSIX. Deliberately absent from CI.
 - **pi.dev catalogue listing is missing (§16).** The package has a gallery page but no download figure, so it is excluded from `/packages` browsing and search. `0.2.4` was staged on 2 Dec as the re-ingest trigger (§17); approval is pending, so the test of this hypothesis has not run yet.
 - **Releases now go live unattended.** `0.2.4` and `0.2.5` both returned `202` and became `latest` 1–2 minutes later with no UI approval (§17.3), unlike 27 Nov (§13.2). Nothing may assume the staged-publish wall; read the packument.
+- **The detail page still advertised `0.2.5` and no preview at 06:12Z**, 21 min after `0.2.6` was published, while the front page and the listing already showed it. Re-check before repeating "the preview is live" (§16).
 - **`apply` reaches the model as of 0.2.5.** Before that the parameter was documented and implemented but absent from the tool schema, so every run returned a patch file and callers hand-applied it (§17).
 - **`apply` is invisible in the summary's first line (2 Dec).** The result text begins `Task … passed the gate on t0 …` whether or not the patch was applied; the `Applied in place: …` line is the fifth. A parent agent told to "print the outcome line" therefore produces a PASS report over an unmodified tree — observed once. Also note `apply` arriving as the string `"true"` still validates, so the value reaching `applyPatch` is not always a JSON boolean. Cheap fix: put `applied` in the first line, and coerce the flag explicitly.
 - **`node_modules` empties itself between sessions** (twice now: 27 Nov wipe, 2 Dec). Nothing in `npm ls` is installed, so a fresh clone/checkout cannot run `npm run check` until `npm install`. Not a code defect, but it is the first thing that makes the artifact look broken.
@@ -624,3 +625,23 @@ cd assets
 ```
 
 `pi.image` must be an **absolute https URL** — the registry packuments that carry one (e.g. `billion-context`) point at `raw.githubusercontent.com`, and a relative path is not resolved by the catalogue. The URL has to be live *before* `npm publish`, so the asset commit is pushed first.
+
+### Confirmed by the owner — 2 Dec, 06:12Z
+
+Reported from the browser: the package is visible on <https://pi.dev/packages> and works. Measured at the same moment, so the file records which surface was confirmed rather than "it works":
+
+| Check | Observed 06:12Z |
+|---|---|
+| `?name=subagent-cascade` | match — listed |
+| Front-page "Recently published" strip | contained the package at 06:07Z, labelled `16m ago` (published 05:51:46Z) |
+| Detail page | **still `0.2.5`**, `529/mo · 529/wk`, **no preview image** — slow crawl, ~70 min observed for `0.2.4 → 0.2.5` |
+
+So the confirmation covers the listing and the front page, not yet the preview card. The remaining check is one request, not a loop:
+
+```bash
+curl -s "https://pi.dev/packages/@vasanthsaravanan/pi-subagent-cascade" \
+  | grep -o 'Version</dt><dd><code>[^<]*\|raw.githubusercontent.com[^"]*'
+# expect 0.2.6 and the assets/preview.png URL before claiming the preview is live
+```
+
+Provenance of this session, one line each: 0.2.4 fixed a billable no-op PASS (§17), 0.2.5 made `apply` reachable (§17), 0.2.6 put the package on the front page with a preview (§16) — and 0.2.4 should not have been a separate number (§18).
