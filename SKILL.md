@@ -378,7 +378,8 @@ npm view @vasanthsaravanan/pi-subagent-cascade@<v> dist.shasum
 - **Recovery note (27 Nov, kept for the lesson):** the project directory was wiped except `node_modules` — no `.git`, no source. Code came back from `origin` (tags v0.1.0 … v0.2.3); `SKILL.md`, `execution-plan.md` and `subagent_routers.md` were reconstructed byte-exactly from a pi session transcript. `plan.md` and `protocol .md` were unrecoverable and are superseded. **`SKILL.md` is now tracked** (27 Nov) after that incident, so a fresh clone restores the context (§15). The `~/Desktop/pi-subagent-cascade-notes/` folder was retired once this file absorbed the drafts' remaining value: a second copy outside git only goes stale.
 - Windows is unclaimed, not fixed: `sh -c` gates and process-group SIGKILL are POSIX. Deliberately absent from CI.
 - **pi.dev catalogue listing is missing (§16).** The package has a gallery page but no download figure, so it is excluded from `/packages` browsing and search. `0.2.4` was staged on 2 Dec as the re-ingest trigger (§17); approval is pending, so the test of this hypothesis has not run yet.
-- **0.2.4 is staged, not released.** `latest` is still `0.2.3`; a human must approve the staged publish in the npm UI (§13.2). Everything else for the release is done: fix, fixtures, 81 tests, tag, push.
+- **Releases now go live unattended.** `0.2.4` and `0.2.5` both returned `202` and became `latest` 1–2 minutes later with no UI approval (§17.3), unlike 27 Nov (§13.2). Nothing may assume the staged-publish wall; read the packument.
+- **`apply` reaches the model as of 0.2.5.** Before that the parameter was documented and implemented but absent from the tool schema, so every run returned a patch file and callers hand-applied it (§17).
 - **`apply` is invisible in the summary's first line (2 Dec).** The result text begins `Task … passed the gate on t0 …` whether or not the patch was applied; the `Applied in place: …` line is the fifth. A parent agent told to "print the outcome line" therefore produces a PASS report over an unmodified tree — observed once. Also note `apply` arriving as the string `"true"` still validates, so the value reaching `applyPatch` is not always a JSON boolean. Cheap fix: put `applied` in the first line, and coerce the flag explicitly.
 - **`node_modules` empties itself between sessions** (twice now: 27 Nov wipe, 2 Dec). Nothing in `npm ls` is installed, so a fresh clone/checkout cannot run `npm run check` until `npm install`. Not a code defect, but it is the first thing that makes the artifact look broken.
 - Known production gaps, in order: the lock is machine-wide rather than per repo; no stale-worktree sweep after a hard kill; the gate is an exit code, so a deleted/skipped test still passes; no steering, resume, or crash recovery.
@@ -493,3 +494,34 @@ pi -ne -e /path/to/pi-subagent-cascade -p 'Call routed_subagent with gate "cargo
 - npm: **0.2.4 is staged, not released.** `latest` is `0.2.3`. Approve the staged publish in the npm UI, then `curl "https://registry.npmjs.org/@vasanthsaravanan%2Fpi-subagent-cascade?t=$(date +%s)"` should show `0.2.4` and a new `time.modified`.
 - Local tarball shasum for the upload: `71385b3f833746c3331c6f025a76e7962ba2c5d5`, 21 files, 32.0 kB.
 - After approval: install from the registry, re-run `fixtures/rust-t0` and `fixtures/already-green` against the *registry* copy, then re-check §16 — the publish changes `modified`, which is the event the pi.dev catalogue is expected to re-ingest on.
+
+### 0.2.5 — the parameter no model could see (same session, 15:33–15:45Z)
+
+The 0.2.4 release shipped from a green suite and still had a hole a fixture could not catch, because the defect was in what the *model* is shown, not in what the code does.
+
+| Time | Action | Result |
+|---|---|---|
+| 15:31 | `rust-t0` through the recently published **0.2.4** with `apply=true` | `t0 PASS $0.00409`, tree unpatched; the parent model wrote "`apply=true` is not part of the tool's schema" |
+| 15:32 | Read `src/index.ts:33–79` | `apply` is in the `Params` type and used at line 307, and documented in README line 53 — **absent from the typebox `parameters` object** |
+| 15:33 | Added `apply: Type.Optional(Type.Boolean(...))`; moved the apply outcome to the result's **second** line | — |
+| 15:34 | Schema test in `test/index.test.ts` (register against a stub API, assert the property set) | 82/82 tests, `tsc` clean |
+| 15:36 | `pi -ne -e .` + `rust-t0` with `apply=true` (JSON capture) | args carried `apply`, result line 2 `Patch applied in place: /private/tmp/cascade-verify/c1`, tree patched, gate green |
+| 15:37 | `npm publish` 0.2.5 | `202` staged; **`latest: 0.2.5` 100 s later with no UI interaction** |
+| 15:38 | `pi install npm:@…` | global install moved to 0.2.5; model listed the schema as `task, gate, tier0, tier1, timeoutMs, expect, profile, maxCostUsd, apply` |
+| 15:39 | `fixtures/already-green` through the **registry** copy | `Nothing to fix … nothing was spent`, 0 ledger rows, tree untouched |
+
+Findings:
+
+1. **A documented parameter that is not in the schema is invisible.** The README promised `apply: true` for six days; every model was shown eight parameters and had to hand-apply the patch with `git apply` after the call. Documentation, code and schema were three different truths. The new test ties the schema to the documented set.
+2. **Fixing the schema is not enough on its own** — the human who reads only the first line still saw `passed the gate`. The apply outcome is now line 2.
+3. **Two publish paths, one lesson:** the 27 Nov publish needed a human UI approval (§13.2); on 2 Dec both 0.2.4 and 0.2.5 returned `202` and became `latest` in 1–2 minutes unattended. Do not assume the staged-publish wall exists or does not exist — check the packument.
+4. **A `-ne -e` omission produced a false reading of my own code.** One run (`run2.jsonl`) reported the schema as lacking `apply` after the fix; it had been launched without `-ne -e`, so it loaded the *installed* 0.2.4 instead of the working tree. When a local build and an installed copy of the same package coexist, state which one you launched, in the same log line.
+5. **pi.dev had not re-crawled at 04:49Z** — page still `Version 0.2.3`, `Downloads: not available`, still absent from the filter. §16's hypothesis (a registry `modified` change forces re-ingest with download data) is therefore still untested; check again before drawing a conclusion.
+
+### State at the end of this session
+
+- Git: `9a0eada` preflight fix → `cae2838` 0.2.4 → `32f8b75` schema fix; tags `v0.2.4`, `v0.2.5` pushed.
+- npm: **`latest` is 0.2.5** (`5a01c21b976e5ef5d303c2266d6365b30a20b6b6`, 22 files). `0.2.4` is `71385b3f833746c3331c6f025a76e7962ba2c5d5`. Local `pi install` is on 0.2.5.
+- Tests: 82, `npm run check` green. Fixtures: 8, every preflight and ladder branch.
+- Spend today: `$0.02804` over 9 ledger rows (ledger has 56 rows total).
+- Open: pi.dev re-crawl (§16); the `apply` guard for a tree dirtied mid-run is documented but not fixture-tested; Windows still unclaimed.
