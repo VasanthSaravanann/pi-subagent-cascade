@@ -1,10 +1,22 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.4] - 2026-12-02
+
+### Fixed
+
+- **A gate that already passed at HEAD could still be routed, and billed.** The preflight guard was hardcoded to `expect === "red" && baselineGreen`, so `expect: "green"` (the default) on a green HEAD fell through to the ladder: one run dispatched T0 on a repo whose tests already passed, spent `$0.00271`, and returned `PASS` having changed nothing. The two refusals are now one decision, `preflightDecision(expect, baselineGreen)` in `src/policy.ts`, which stops on a green gate in both directions.
+- README: the preflight diagram now shows the three real outcomes, and the limitations list states what the fixtures and the unit suite actually cover instead of describing branches that had no fixture.
+
+### Added
+
+- `fixtures/already-green` — a green-at-HEAD repo; asserts `alreadyGreen`, no ledger row, `$0`, tree untouched.
+- `fixtures/baseline` — a red-at-HEAD repo called with `expect: "green"`; asserts `PREEXISTING`, one `tier=baseline` row, `costUsd: 0`.
+- Three unit tests for the preflight decision (81 tests total, up from 78).
+- README `apply` limitation: the `Applied in place: …` line is the fifth line of the result, so a caller printing only the summary sees `passed the gate` over an unmodified tree.
 
 ### Changed
 
-- README badges: `npm/v` and `npm/dm` shields.io badges for the package, so the documented version and monthly download count track npm instead of being hand-typed. Docs only; no code or behaviour change.
+- README badges (`npm/v`, `npm/dm`) instead of a hand-typed version and download count, and the provenance paragraph no longer hardcodes a version + shasum that go stale on the next release — the version is served live by npm and the shasum is `npm view … dist.shasum`.
 
 ## [0.2.3] - 2026-11-27
 

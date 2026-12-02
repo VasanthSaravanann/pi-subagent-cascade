@@ -4,7 +4,7 @@
 
 Cheap-to-frontier model escalation for delegated Pi work, gated by your own test suite.
 
-**Published:** [`@vasanthsaravanan/pi-subagent-cascade@0.2.3`](https://www.npmjs.com/package/@vasanthsaravanan/pi-subagent-cascade). The `0.2.3` tarball on the registry is byte-identical to the artifact verified at release (shasum `e7513201…a3b313`), was installed from npm, and ran a live cascade. Doc-only commits after that tag are not in the published tarball until the next release.
+**Published:** [`@vasanthsaravanan/pi-subagent-cascade`](https://www.npmjs.com/package/@vasanthsaravanan/pi-subagent-cascade). The version shown by the badge above is served live by npm; the tarball you install is identified by `npm view @vasanthsaravanan/pi-subagent-cascade dist.shasum`. Every release is verified from the registry — installed from npm, then run against a fixture. Doc-only commits after a tag are not in the published tarball until the next release.
 
 A delegated task runs on a cheap model first. If the gate fails, the same model gets one repair attempt with the error text. If it still fails, the frontier model takes over. Every attempt runs in its own git worktree and every attempt is recorded with its real cost.
 
@@ -120,9 +120,9 @@ The ledger is `~/.pi/agent/cascade/ledger.jsonl`, outside the repo, so it surviv
 ```text
 preflight (clean tree, deterministic gate)
   └─ baseline gate at HEAD in a throwaway worktree
-       ├─ expect:green and red already  → PREEXISTING, stop, spend nothing
-       ├─ expect:red and green already  → nothing to fix, stop, spend nothing
-       └─ otherwise
+       ├─ gate already green            → nothing to fix, stop, spend nothing
+       ├─ expect:green and gate red     → PREEXISTING, stop, spend nothing
+       └─ expect:red and gate red
             ├─ T0        cheap model, its own worktree → gate
             ├─ T0-repair cheap model + gate error     → gate
             └─ T1        frontier model + gate error  → gate
@@ -134,7 +134,8 @@ The shipped skill is trigger-verified in both directions: a read-only prompt ("e
 
 ## Limitations (read before trusting a number)
 
-- **Six fixtures, not a benchmark.** Each ladder branch has a reproducible fixture (see Verification), and the unit suite covers classification, the ladder, aggregation, isolation, the lock and the ceiling. The fixtures are synthetic and single-machine. There is no savings claim in this release.
+- **Eight fixtures, not a benchmark.** Every branch of the preflight and the ladder has a reproducible fixture under `fixtures/` (see Verification): `already-green`, `baseline`, `rust-t0`, `python-repair`, `typescript-deps`, `escalation-t1`, `env-fail`, `timeout`. The unit suite (81 tests, `npm run check`) covers classification, the ladder, aggregation, isolation, the lock, the ceiling and the preflight decision. The fixtures are synthetic and single-machine. There is no savings claim in this release.
+- **`apply` is silent unless you read the whole result.** `apply: true` patches only a clean tree, and the `Applied in place: …` line is the *fifth* line of the result. The first line reads `passed the gate` either way, so a caller that prints only the summary reports success over an unmodified tree.
 - **Gitignored files are missing from the worktree.** `node_modules`, `.venv`, `venv`, `target` and `vendor` are symlinked in; plain gitignored files (`.env`, local config, build output) are not. A gate that needs one will fail; run the gate in a way that does not depend on them.
 - **Your tree must be clean.** Worktrees branch from `HEAD`, so uncommitted work is refused rather than stashed.
 - **One cascade at a time.** A single-flight lock serialises runs; a concurrent call is refused rather than queued.
@@ -147,17 +148,20 @@ The shipped skill is trigger-verified in both directions: a read-only prompt ("e
 
 ## Verification
 
-Every branch of the ladder is exercised by a fixture under `fixtures/`, each of which builds a throwaway repo and prints the exact call and assertion. Numbers below are the **observed** ledger rows from one machine on one night — synthetic fixtures, no benchmark, **no savings claim**.
+Every branch of the preflight and the ladder is exercised by a fixture under `fixtures/`, each of which builds a throwaway repo and prints the exact call and assertion. Numbers below are the **observed** ledger rows from one machine: the four ladder rows on the 25–27 Nov night, the two preflight rows on 2 Dec. Synthetic fixtures, no benchmark, **no savings claim**.
 
 | Fixture | Branch | Rows | Observed |
 |---|---|---|---|
+| `fixtures/already-green` | gate green at HEAD | 0 | `alreadyGreen`, **`$0`**, no ledger row, tree untouched (2 Dec) |
+| `fixtures/baseline` | `PREEXISTING` | 1 | refused at HEAD, `gateExit 101`, row `tier=baseline costUsd=0`, **`$0`** (2 Dec) |
 | `fixtures/rust-t0` | `t0` first pass | 1 | `t0 PASS`, `$0.00229`, patch applies, `cargo test` green |
 | `fixtures/python-repair` | `t0-repair` | 2 | `t0 CAPABILITY_FAIL $0.00270` → `t0-repair PASS $0.00293`, total `$0.00563` |
 | `fixtures/typescript-deps` | deps in worktree | 1 | `t0 PASS $0.00273`, gate `pass 4 / fail 0`, patch carries no `node_modules` |
 | `fixtures/escalation-t1` | `t1` | 3 | `t0 $0.00224` → `t0-repair $0.00328` → `t1 PASS $0.01857` on `deepseek-v4-pro`, total **`$0.02408`** |
 | `fixtures/env-fail` | `ENV_FAIL` | 1 | `ENV_FAIL`, `escalatedTo: null`, `$0.00194` |
 | `fixtures/timeout` | `TIMEOUT` | 1 | `TIMEOUT`, `escalatedTo: null`, wall clock 20.8 s, no orphan process |
-| (baseline) | `PREEXISTING` | 1 | refused at HEAD, `$0` spent |
+
+Re-verified 2 Dec through the published `0.2.3`, on the same `rust-t0` fixture: `t0 PASS`, `gateExit 0`, 1 attempt, `$0.00467` and `$0.00257` on two runs, patch applied in place, `cargo test` → `1 passed`.
 
 Run one with:
 
