@@ -5,10 +5,12 @@
 > npm tarball by the `files` whitelist, and never loaded at runtime. It deliberately has no
 > skill frontmatter — a `name: subagent-router` header here would collide with the real skill.
 
+Last updated: 2026-12-02 (UTC)
+
 | | |
 |---|---|
 | Package | `@vasanthsaravanan/pi-subagent-cascade` |
-| Status | **published 27 Nov 2026** — `0.2.3` is `latest`, verified by installing the registry tarball and running a live cascade through it. **Not yet in the pi.dev package catalogue's browsable listing** — the gallery has a page for it but recorded `Downloads: not available`; see §16 |
+| Status | **published 2 Dec 2026** — `0.2.5` is `latest` (`0.2.4` deprecated, `0.2.3` superseded), 82 tests, 8 fixtures, verified by installing the registry tarball and running fixtures through it. **Listed in the pi.dev catalogue** as of 05:42Z on 2 Dec, after the publish cleared a stale `Downloads: not available` row (§16) |
 | Repo | github.com/VasanthSaravanann/pi-subagent-cascade (public) |
 | Verified against | pi-coding-agent 1.6.0, pi-subagents 0.90.0, pi-subagent-model-router 0.3.0, vitest 3.2.7 |
 | Lineage | `subagent_routers.md` → `plan.md` → `execution-plan.md` → this file |
@@ -557,3 +559,21 @@ The 529 "monthly downloads" decomposes exactly by version for the same window:
 ```
 
 `195 + 137 + 197 = 529`. So the only figure that ever meant "someone installed this tool" was ~197/month, and a third of the headline number was a stub npm resolved during the staged publish. Anyone quoting the headline is quoting a publish artefact.
+
+### Resolved — 05:42Z, same day
+
+`§16`'s hypothesis was right, and the publish was the trigger:
+
+| Check | 04:49Z | 05:42Z |
+|---|---|---|
+| Page version | `0.2.3` | **`0.2.5`** |
+| `Downloads` | `not available` | **`529/mo · 529/wk`** |
+| `?name=subagent-cascade` | `No packages match this filter.` | **appears in the results** |
+| `?name=vasanthsaravanan` (author) | no matches | **appears** |
+
+So: a registry `modified` change is what makes the catalogue re-ingest, and the re-ingest is when the download figure is fetched. The row had been stranded for five days because nothing about the package had changed since it was ingested minutes before npm had any stats.
+
+Two caveats to keep with this:
+
+1. **The catalogue now advertises the inflated number.** `529/mo` is `195` (`0.0.0-stage` stub) + `137` (`0.2.2`, deprecated) + `197` (real). pi.dev shows the total; the badge in the READMEs shows the same total. Nothing in npm's API separates "installs of a usable version" for a headline figure.
+2. **The lag is ~1 hour, not minutes.** Observed between 04:49Z and 05:42Z after the 04:39Z publish. Do not conclude the catalogue is broken from a check taken minutes after a release.
