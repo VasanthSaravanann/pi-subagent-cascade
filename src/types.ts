@@ -17,6 +17,9 @@ export type Outcome =
 	| "CONTEXT_FAIL"
 	| "ERROR";
 
+/** Whether the caller believes the gate should pass or fail at HEAD. */
+export type Expect = "green" | "red";
+
 export interface Tier {
 	id: string;
 	model: string;

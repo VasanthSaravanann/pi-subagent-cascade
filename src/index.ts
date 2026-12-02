@@ -21,7 +21,7 @@ import {
 	runShell,
 } from "./isolation.js";
 import { LEDGER_DIR, acquireLock, appendRow, newTaskId, readConfig, readRows, releaseLock, resetLedger, signature } from "./ledger.js";
-import { DEFAULT_TIER0, DEFAULT_TIER1, aggregate, attemptTask, errTail, formatStats, planAttempts, resolveCostCeiling, resolveProfile, resolveTier, runLadder, spendInWindow } from "./policy.js";
+import { DEFAULT_TIER0, DEFAULT_TIER1, aggregate, attemptTask, errTail, formatStats, planAttempts, preflightDecision, resolveCostCeiling, resolveProfile, resolveTier, runLadder, spendInWindow } from "./policy.js";
 import { runChild } from "./runner.js";
 import type { AttemptRow, Outcome } from "./types.js";
 
@@ -168,8 +168,10 @@ export default function subagentCascade(pi: ExtensionAPI) {
 			const baselineGreen = baseGate.exitCode === 0;
 
 			// A red gate is the target for fix-the-failing-test work, so the guard
-			// must be opt-in per task, not blanket.
-			if (expect === "red" && baselineGreen) {
+			// must be opt-in per task, not blanket — but a green gate stops in both
+			// directions, because either way no model has anything to do.
+			const decision = preflightDecision(expect, baselineGreen);
+			if (decision === "already-green") {
 				return {
 					content: [
 						{
@@ -181,7 +183,7 @@ export default function subagentCascade(pi: ExtensionAPI) {
 				};
 			}
 
-			if (expect === "green" && !baselineGreen) {
+			if (decision === "preexisting") {
 				const row: AttemptRow = {
 					ts: new Date().toISOString(),
 					taskId,

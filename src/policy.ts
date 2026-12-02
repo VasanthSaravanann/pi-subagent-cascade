@@ -5,7 +5,7 @@
  * escalating. Most gate failures are fixable by the same model once it sees the
  * error, and an escalation costs 8x more than a repair attempt.
  */
-import type { AttemptRow, Outcome, Tier } from "./types.js";
+import type { AttemptRow, Expect, Outcome, Tier } from "./types.js";
 
 export type Profile = "dev" | "prod" | "max";
 export const PROFILES: Profile[] = ["dev", "prod", "max"];
@@ -90,6 +90,27 @@ export function planAttempts(tier0 = DEFAULT_TIER0, tier1 = DEFAULT_TIER1): Tier
 /** Only a capability failure earns another attempt. ENV/PREEXISTING/TIMEOUT stop. */
 export function shouldContinue(outcome: Outcome): boolean {
 	return outcome === "CAPABILITY_FAIL";
+}
+
+export type PreflightDecision = "already-green" | "preexisting" | "run";
+
+/**
+ * Decide what the preflight may do, given the baseline gate run at HEAD.
+ *
+ * A green gate never needs a model, in either direction: with `expect:"green"`
+ * there is nothing to fix, and with `expect:"red"` the caller's premise holds
+ * already. Both are no-ops, so both must stop before spending.
+ *
+ * A red gate is only routable when the caller said the gate is *meant* to fail;
+ * otherwise the redness predates the model and cannot be attributed to it.
+ *
+ * Found by `fixtures/already-green` (2 Dec): `expect:"green"` on a green HEAD
+ * fell through to the ladder and billed $0.00271 for a PASS that changed
+ * nothing.
+ */
+export function preflightDecision(expect: Expect, baselineGreen: boolean): PreflightDecision {
+	if (baselineGreen) return "already-green";
+	return expect === "green" ? "preexisting" : "run";
 }
 
 export interface LadderAttemptResult {

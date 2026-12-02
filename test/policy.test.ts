@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregate, attemptTask, errTail, formatStats, planAttempts, resolveCostCeiling, resolveProfile, resolveTier, runLadder, shouldContinue, spendInWindow } from "../src/policy.js";
+import { aggregate, attemptTask, errTail, formatStats, planAttempts, preflightDecision, resolveCostCeiling, resolveProfile, resolveTier, runLadder, shouldContinue, spendInWindow } from "../src/policy.js";
 import type { AttemptRow, Outcome } from "../src/types.js";
 
 const row = (over: Partial<AttemptRow>): AttemptRow => ({
@@ -19,6 +19,21 @@ const row = (over: Partial<AttemptRow>): AttemptRow => ({
 	costKnown: true,
 	tokens: { input: 1, output: 1, cacheRead: 0 },
 	...over,
+});
+
+describe("preflight", () => {
+	it("never spends on a gate that already passes, in either direction", () => {
+		expect(preflightDecision("green", true)).toBe("already-green");
+		expect(preflightDecision("red", true)).toBe("already-green");
+	});
+
+	it("refuses a red baseline the caller believed was green", () => {
+		expect(preflightDecision("green", false)).toBe("preexisting");
+	});
+
+	it("routes only a red baseline the caller said should be red", () => {
+		expect(preflightDecision("red", false)).toBe("run");
+	});
 });
 
 describe("ladder", () => {
