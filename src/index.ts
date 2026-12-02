@@ -51,6 +51,12 @@ const parameters = Type.Object({
 			description: "Dollar ceiling for this repo over the trailing 24h UTC. Default: env PI_CASCADE_MAX_COST_USD, else 1.00. Refuses dispatch when already exceeded.",
 		}),
 	),
+	apply: Type.Optional(
+		Type.Boolean({
+			description:
+				"Patch the caller's clean tree on success (default false). Refused when the tree is dirty; the result's second line always states whether it was applied and why not.",
+		}),
+	),
 });
 
 type Params = {
@@ -311,18 +317,18 @@ export default function subagentCascade(pi: ExtensionAPI) {
 			if (succeeded && input.apply && patchFile) applied = await applyPatch(repo, patchFile);
 
 			const applyLine = applied
-				? [`Applied in place: ${applied.applied ? `yes (${repo})` : `no — ${applied.reason}`}`]
+				? [applied.applied ? `Patch applied in place: ${repo}` : `Patch NOT applied: ${applied.reason}`]
 				: [];
 
 			const body = succeeded
 				? [
 						`Task ${taskId} passed the gate on ${last.tier} after ${rows.length} attempt(s); total $${totalCost.toFixed(5)}.`,
+						...applyLine,
 						`Tiers: t0=${tier0Model} t1=${tier1Model} (profile ${profile}).`,
 						"",
 						...lines,
 						"",
 						patchFile ? `Patch: ${patchFile}\nApply with: git apply ${patchFile}` : "No file changes were produced.",
-						...applyLine,
 					]
 				: [
 						`Task ${taskId} did not pass the gate after ${rows.length} attempt(s); total $${totalCost.toFixed(5)}.`,

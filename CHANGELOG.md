@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.5] - 2026-12-02
+
+### Fixed
+
+- **`apply` was implemented and documented but missing from the tool schema**, so no model could see or set it: every run returned a patch file and never patched the caller's tree, while the README promised `apply: true`. The schema now declares `apply` (boolean) and `test/index.test.ts` asserts the tool schema declares exactly the documented parameters.
+- The apply outcome is now the **second** line of the result (`Patch applied in place: <repo>` / `Patch NOT applied: <reason>`) instead of the fifth, so a caller that prints only the head cannot report a `PASS` over an unmodified tree.
+
+### Added
+
+- `test/index.test.ts` registers the extension against a stub API and checks the schema, which is what would have caught a documented-but-unregistered parameter (82 tests, up from 81).
+
 ## [0.2.4] - 2026-12-02
 
 ### Fixed
