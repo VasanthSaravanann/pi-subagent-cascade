@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | Package | `@vasanthsaravanan/pi-subagent-cascade` |
-| Status | **published 27 Nov 2026** — `0.2.3` is `latest`, verified by installing the registry tarball and running a live cascade through it |
+| Status | **published 27 Nov 2026** — `0.2.3` is `latest`, verified by installing the registry tarball and running a live cascade through it. **Not yet in the pi.dev package catalogue's browsable listing** — the gallery has a page for it but recorded `Downloads: not available`; see §16 |
 | Repo | github.com/VasanthSaravanann/pi-subagent-cascade (public) |
 | Verified against | pi-coding-agent 1.6.0, pi-subagents 0.90.0, pi-subagent-model-router 0.3.0, vitest 3.2.7 |
 | Lineage | `subagent_routers.md` → `plan.md` → `execution-plan.md` → this file |
@@ -184,6 +184,7 @@ Toolchains on this machine: `node 23.9`, `python3 3.15`, `cargo 1.100`, `jq`, `g
 | Publish readiness | metadata, `Security`/`Updates`/`Development` README sections, version consistency; tag `v0.2.2` |
 | Wipe + restore | project dir found emptied except `node_modules`; code restored from `origin`, `SKILL.md`/`execution-plan.md`/`subagent_routers.md` rebuilt byte-exact from a session transcript, `plan.md`/`protocol .md` lost |
 | Publish | 2FA-staged on first attempts; `0.2.2` burned, `0.2.3` published and approved; verified by installing the registry tarball and running `fixtures/rust-t0` (`t0 PASS $0.00245`) |
+| Catalogue check (2 Dec) | pi.dev page exists but shows `Downloads: not available`; package absent from the 5,737-package listing because the row was ingested before npm had download data (§16) |
 
 Commits: `a70edbc` `51a564c` `b19b28b` (scaffold, hygiene guard, manifest) → `053467c` (runner) → `e693957` (tests) → `8287720` (docs + skill) → `099d11a` (stats fix). Tag `v0.1.0`.
 
@@ -374,6 +375,7 @@ npm view @vasanthsaravanan/pi-subagent-cascade@<v> dist.shasum
 - **Registry cache:** `curl`/`npm view` kept reporting only `0.0.0-stage` for ~10 minutes after the publish was approved. A cache-busted request (`?t=<epoch>`) showed the new versions immediately; do not conclude a publish failed from a cached packument.
 - **Recovery note (27 Nov, kept for the lesson):** the project directory was wiped except `node_modules` — no `.git`, no source. Code came back from `origin` (tags v0.1.0 … v0.2.3); `SKILL.md`, `execution-plan.md` and `subagent_routers.md` were reconstructed byte-exactly from a pi session transcript. `plan.md` and `protocol .md` were unrecoverable and are superseded. **`SKILL.md` is now tracked** (27 Nov) after that incident, so a fresh clone restores the context (§15). The `~/Desktop/pi-subagent-cascade-notes/` folder was retired once this file absorbed the drafts' remaining value: a second copy outside git only goes stale.
 - Windows is unclaimed, not fixed: `sh -c` gates and process-group SIGKILL are POSIX. Deliberately absent from CI.
+- **pi.dev catalogue listing is missing (§16).** The package has a gallery page but no download figure, so it is excluded from `/packages` browsing and search. Cheapest fix is a patch release to force re-ingest; the npm numbers themselves are correct and always were.
 - Known production gaps, in order: the lock is machine-wide rather than per repo; no stale-worktree sweep after a hard kill; the gate is an exit code, so a deleted/skipped test still passes; no steering, resume, or crash recovery.
 
 ## 15. Returning to this project
@@ -412,3 +414,39 @@ Still rejected: `/router-pin` and `/router-replay` — no counterfactual data to
 ### Drafts that are gone and do not need restoring
 
 `plan.md`, `protocol .md`, `execution-plan.md`, `subagent_routers.md` were never tracked and were lost in the 27 Nov wipe (two were recovered, then folded in here). Their content is summarised in §1–§5 and §7; `execution-plan.md`'s remaining value — spend policy, working rules, stop conditions, backlog — is now in this section (§6.2 already covers profiles and probing). Nothing in them is required to build, test, or release.
+
+## 16. pi.dev catalogue status (measured 2 Dec 2026)
+
+### What was observed
+
+| Check | Result |
+|---|---|
+| `https://pi.dev/packages/@vasanthsaravanan/pi-subagent-cascade` | **200** — full page: version `0.2.3`, description, README, resolved `pi` manifest, types `extension, skill` |
+| `Downloads` field on that page | **`not available`** |
+| `/packages?name=subagent-cascade` (name/description/author filter) | `No packages match this filter.` |
+| `/packages?sort=name` pages 108–109 (where `@validflow/ccneed-cli`, `@valdo766hi/pi-lazy-skill-tool`, `@vtstech/pi-status` sit) | package absent from the 5,737-entry listing |
+| `api.npmjs.org/downloads/point/last-month/@vasanthsaravanan/pi-subagent-cascade` | **529** (last-week 529, last-day 28 on 2026-11-30) |
+| Least-downloaded package in the listing (last page of `sort=downloads`) | 206/mo — every listed package carries a non-null figure |
+
+Control observations that make the cause narrow:
+
+- pi.dev renders exactly the npm API's numbers (spot-checked: `@mrclrchtr/supi-prompt-improver` 2,687/mo = npm 2,687; `pi-notepad` 410/mo vs npm 417 read later; `@zigai/pi-mention-project` 224/mo vs 199).
+- Packages ingested *after* npm had stats are listed with numbers (`nao-fleet`, created 27 Nov 08:48 and listed at 1,075/mo; several published 2 min before the check are listed).
+- A package that does not exist on pi.dev returns 404 (`react`, `express`, `left-pad`), so our 200 means the row exists in the catalogue index — it is the *listing* that excludes it.
+- Nothing in the manifest is wrong: `pi-package` keyword present, `pi.extensions`/`pi.skills` resolve, tarball carries README/LICENSE/CHANGELOG, README renders.
+
+### Diagnosis (confident) and what is still unproven
+
+Ingestion ran on 27 Nov at ~06:0x — minutes after the staged publish was approved at 06:07 (§13.2) and before npm had published any download data for the package. The catalogue stored the row with `downloads = null`; the browsable listing is built from rows that have a figure, so the page exists while the package is unfindable.
+
+Unproven: whether the gallery refreshes a known package's download figure on a schedule, and whether a registry `modified` change is the only trigger. Five days with no value suggests it does not poll, only re-ingests on publish. Falsifier: publish `0.2.4` and see whether the number appears within one crawl cycle.
+
+### Fix paths, cheapest first
+
+1. **Patch release** — any real change bumps registry `modified`, which should re-ingest with downloads known. Expect the npm 2FA staging dance from §13.2 (`202` + UI approval), so this is a human step, not a loop step.
+2. **Ask for a re-index** — the `report` link on the package page opens `github.com/earendil-works/pi/issues/new?template=package-report.yml` with the package name prefilled.
+3. **Do nothing about the count itself** — npm is correct; only the catalogue snapshot is stale.
+
+### Distribution side effect
+
+`~/Desktop/VasanthSaravanann/README.md` (the GitHub profile) now carries live shields.io badges instead of a hand-typed version: `npm/v` and `npm/dm` for `@vasanthsaravanan/pi-subagent-cascade`, so the version and the monthly download count track npm with no edit. Verified serving `npm: v0.2.3` and `downloads: 529/month`. `img.shields.io/npm/dt` (all-time) 301s and is not used.
