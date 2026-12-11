@@ -187,6 +187,8 @@ Toolchains on this machine: `node 23.9`, `python3 3.15`, `cargo 1.100`, `jq`, `g
 | Wipe + restore | project dir found emptied except `node_modules`; code restored from `origin`, `SKILL.md`/`execution-plan.md`/`subagent_routers.md` rebuilt byte-exact from a session transcript, `plan.md`/`protocol .md` lost |
 | Publish | 2FA-staged on first attempts; `0.2.2` burned, `0.2.3` published and approved; verified by installing the registry tarball and running `fixtures/rust-t0` (`t0 PASS $0.00245`) |
 | Catalogue check (2 Dec) | pi.dev page exists but shows `Downloads: not available`; package absent from the 5,737-package listing because the row was ingested before npm had download data (§16) |
+| README correction (11 Dec) | Limits bullet said 81 tests (82) and implied full branch coverage; `CONTEXT_FAIL`/`ERROR` have no fixture. Corrected; also 78 → 82 in the Development section |
+| npm auth lost (11 Dec) | `npm whoami` returned **401**; the 40-char `npm_…` token in `~/.npmrc` is invalid, so the next publish is blocked until it is replaced (§10) |
 | Badges (2 Dec) | `npm/v` + `npm/dm` shields in the package README and the profile README; verified serving `v0.2.3` and `529/month` |
 | Live re-verify (2 Dec) | `node_modules` had been emptied again (`npm ls` showed 5 unmet deps); fresh `npm install` → `npm run check` clean: `tsc --noEmit` 0 errors, 78/78 tests in 2.4 s. Two live cascades through the **npm-installed 0.2.3** on `fixtures/rust-t0`: `t0 PASS`, `gateExit 0`, 1 attempt, `$0.00467` / `$0.00257`; second run auto-applied the patch (`a + b`) and `cargo test` reports `1 passed`. Spend today `$0.00997` across 3 rows. One run reported PASS yet left the tree unpatched — see §14 |
 
@@ -249,7 +251,7 @@ Aggregate after a ledger reset: 2 tasks, 2 routed, 2 green, T0 first-pass 0%, re
 
 - `core.hooksPath` is set to `~/.githooks`; anything in `.git/hooks/` never runs. The live guard is `~/.githooks/pre-commit`, inert unless the repo root has `.hygiene-guard`.
 - Model availability is fragile: `opencode-go` works today (`deepseek-v4.1-flash`, `qwen3.8-flash`, `kimi-k3`), `adaption` is rate-limited, `vercel-ai-gateway` needs a card. Verify with a one-line ping before any long run.
-- npm is authenticated as `vasanthsaravanan`; `npm publish` may still require a 2FA OTP, which an unattended run cannot answer.
+- **npm auth is not durable (measured 11 Dec).** The token that published 0.2.4–0.2.6 returned `401 Unauthorized` on 11 Dec from `npm whoami`, `npm token list` and any write. A 401 is a dead credential, not a 2FA problem (that is 403) — re-run `npm login` or drop a fresh granular token in `~/.npmrc`, then confirm `npm whoami` before touching a version number. On 27 Nov the same file held a rejected 40-char classic token: assume `~/.npmrc` is valid only as long as the last `npm whoami` says so.
 - macOS has no `timeout` binary — use spawn timers or the tool's own timeout.
 - **Ledger `ts` is UTC ISO.** Any "today's spend" filter built from `date +%F` (local) silently reads `$0.00` and disables the cost ceiling. Verified failure. Use `date -u`, or parse the timestamp.
 - `ctx.modelRegistry.find(provider, id)` returns `contextWindow`, `maxTokens` and `cost`; it is the only trustworthy source for those at runtime.
