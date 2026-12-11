@@ -1,0 +1,75 @@
+name: publish
+
+# Publishes @vasanthsaravanan/pi-subagent-cascade to npm with OIDC trusted
+# publishing. There is no NPM_TOKEN and no NODE_AUTH_TOKEN anywhere in this
+# workflow: the `id-token: write` permission lets npm exchange a GitHub OIDC
+# token for a short-lived credential that npm itself scopes to this repo,
+# this workflow file and this job.
+#
+# setup-node is deliberately NOT given `registry-url`. That input writes an
+# `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` line into .npmrc, which
+# is exactly the token path this workflow exists to avoid.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Node 22 still ships npm 10.x, and trusted publishing landed in npm
+      # 11.5.1. Without this the publish fails as "authentication required",
+      # which looks like a credential problem and is not.
+      - name: npm CLI >= 11.5.1 for OIDC trusted publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: No stored npm credential
+        run: |
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "NODE_AUTH_TOKEN must not be set; this workflow uses OIDC only" >&2
+            exit 1
+          fi
+          echo "registry: $(npm config get registry)"
+          if grep -q '_authToken' .npmrc 2>/dev/null; then
+            echo "a token line is present in .npmrc; OIDC requires none" >&2
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run check
+
+      # A tag that disagrees with package.json would publish the wrong version
+      # under the right name, which npm cannot undo outside the 72 h window.
+      - name: Tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          want="v$(node -p 'require("./package.json").version')"
+          echo "tag=$GITHUB_REF_NAME package.json=$want"
+          test "$want" = "$GITHUB_REF_NAME"
+
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
