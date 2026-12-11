@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- README limitations bullet corrected: the test count is 82 (it said 81), and the fixture claim now names the branches each fixture covers and states that `CONTEXT_FAIL` and `ERROR` have no fixture, instead of implying full branch coverage. `npm run check` line updated from 78 to 82 tests.
+
 ## [0.2.6] - 2026-12-02
 
 ### Added

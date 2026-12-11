@@ -134,7 +134,7 @@ The shipped skill is trigger-verified in both directions: a read-only prompt ("e
 
 ## Limitations (read before trusting a number)
 
-- **Eight fixtures, not a benchmark.** Every branch of the preflight and the ladder has a reproducible fixture under `fixtures/` (see Verification): `already-green`, `baseline`, `rust-t0`, `python-repair`, `typescript-deps`, `escalation-t1`, `env-fail`, `timeout`. The unit suite (81 tests, `npm run check`) covers classification, the ladder, aggregation, isolation, the lock, the ceiling and the preflight decision. The fixtures are synthetic and single-machine. There is no savings claim in this release.
+- **Eight fixtures, not a benchmark.** Every branch a fixture can force has one under `fixtures/` (see Verification): `already-green` and `baseline` for the preflight, `rust-t0`, `python-repair`, `typescript-deps` and `escalation-t1` for the ladder, `env-fail` and `timeout` for the terminal outcomes. `CONTEXT_FAIL` (context-window overflow) and `ERROR` (a crashed child) are classified and unit-tested but have no fixture, because forcing them reliably needs an artificial failure this repo does not ship. The suite (82 tests, `npm run check`) covers classification, the ladder, aggregation, isolation, the lock, the ceiling, the preflight decision and the tool schema. The fixtures are synthetic and single-machine, and no savings are claimed.
 - **`apply` is opt-in and refused on a dirty tree.** The patch file is always written; `apply: true` additionally patches the caller's tree, and the **second line** of the result states `Patch applied in place: <repo>` or `Patch NOT applied: <reason>`. Apply runs only while the tree is still clean, so a tree that went dirty during the run leaves the patch on disk with a reason and no edits.
 - **Gitignored files are missing from the worktree.** `node_modules`, `.venv`, `venv`, `target` and `vendor` are symlinked in; plain gitignored files (`.env`, local config, build output) are not. A gate that needs one will fail; run the gate in a way that does not depend on them.
 - **Your tree must be clean.** Worktrees branch from `HEAD`, so uncommitted work is refused rather than stashed.
@@ -215,7 +215,7 @@ Nothing auto-updates: Pi checks for available versions at interactive startup an
 
 ```bash
 npm install
-npm run check        # tsc --noEmit, then vitest (78 tests)
+npm run check        # tsc --noEmit, then vitest (82 tests)
 ```
 
 CI runs the same two commands on Ubuntu and macOS (`.github/workflows/check.yml`).
