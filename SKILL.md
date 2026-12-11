@@ -10,7 +10,7 @@ Last updated: 2026-12-02 (UTC)
 | | |
 |---|---|
 | Package | `@vasanthsaravanan/pi-subagent-cascade` |
-| Status | **published 2 Dec 2026** — `0.2.5` is `latest` (`0.2.4` deprecated, `0.2.3` superseded), 82 tests, 8 fixtures, verified by installing the registry tarball and running fixtures through it. **Listed in the pi.dev catalogue** as of 05:42Z on 2 Dec, after the publish cleared a stale `Downloads: not available` row (§16) |
+| Status | **published 11 Dec 2026** — `0.2.7` is `latest` (0.2.4 deprecated, 0.2.3 superseded), 82 tests, 8 fixtures. Published from CI with OIDC trusted publishing and a SLSA provenance attestation, not from a laptop token (§19). Listed in the pi.dev catalogue since 2 Dec (§16) |
 | Repo | github.com/VasanthSaravanann/pi-subagent-cascade (public) |
 | Verified against | pi-coding-agent 1.6.0, pi-subagents 0.90.0, pi-subagent-model-router 0.3.0, vitest 3.2.7 |
 | Lineage | `subagent_routers.md` → `plan.md` → `execution-plan.md` → this file |
@@ -655,3 +655,35 @@ curl -s "https://pi.dev/packages/@vasanthsaravanan/pi-subagent-cascade" \
 ```
 
 Provenance of this session, one line each: 0.2.4 fixed a billable no-op PASS (§17), 0.2.5 made `apply` reachable (§17), 0.2.6 put the package on the front page with a preview (§16) — and 0.2.4 should not have been a separate number (§18).
+
+
+## 19. Trusted publishing — the end of the token tax (11 Dec 2026)
+
+The token path was exhausted before it was abandoned. Three granular tokens were created in one hour; all three reported `bypass_2fa: false` from npm's own API, and every `npm publish` returned the same 403. The fourth token was revoked mid-session, so the failure changed to 401 — two different errors for the same dead end. Nothing client-side can add the bypass flag.
+
+What worked instead, in `.github/workflows/publish.yml`:
+
+| Requirement | Implementation |
+|---|---|
+| No stored credential | `id-token: write`, no `NPM_TOKEN`, no `NODE_AUTH_TOKEN`, no `registry-url` (that input writes an `_authToken` line into `.npmrc`) |
+| npm CLI ≥ 11.5.1 | `npm install -g npm@latest` — **Node 22 still ships npm 10.x**, so the runner is not enough on its own |
+| Verify before publish | `npm ci`, `npm run check` (82 tests), then a tag/`package.json` guard that fails the job on a mismatch |
+| Publish | `npm publish --provenance --access public` |
+
+Run `48782431864`, tag `v0.2.7`, 27 s, all steps green. Registry result:
+
+```
+latest      : 0.2.7            published 2026-12-11T12:30:24Z
+attestations: .../attestations/…@0.2.7  predicateType slsa.dev/provenance/v1
+provenance  : search.sigstore.dev/?logIndex=4346537071
+```
+
+### Three things this taught that a token would not have
+
+1. **The tag must contain the workflow that publishes it.** `v0.2.7` originally pointed at `6dea23a`, a tree from before `publish.yml` existed, so pushing the workflow could not fire a tag event at all. The tag was force-updated to `7895a74` — legitimate only because `0.2.7` had never been published. **Never retag a version that is already on npm.**
+2. **Tarball shasum is not portable across npm versions.** The CI tarball is `a62ec3c9…`, the identical local pack was `20116cac…`. Every shipped file hashes byte-identically (`package.json`, `README.md`, `CHANGELOG.md`, `src/*`, `skills/`, `assets/preview.png`); the bytes differ because npm 11 packs differently from 10.9.2. Identity is now: npm version + attestation + per-file hashes, not a single shasum (§13.2's check needs that caveat).
+3. **`actions/setup-node@v4` now runs on Node 24 with a deprecation warning** (checkout@v4 too). Harmless on this run; `check.yml` already uses v5, so publish.yml is the odd one out.
+
+### What is left to do by hand
+
+Nothing for a normal release: bump `package.json`, commit, `git tag -a vX.Y.Z`, `git push --follow-tags` → the workflow publishes and signs. The only manual asset is the one-time trusted-publisher declaration on npmjs.com (organization, repository `pi-subagent-cascade`, workflow filename `publish.yml`), which needs an interactive 2FA prompt and is therefore never automatable.
