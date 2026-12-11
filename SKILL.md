@@ -600,6 +600,18 @@ Asked again "why is my package not on pi.dev/packages" while `pi-lean-ctx` (18 m
 
 So the three visibility surfaces are independent: the strip (minutes), search/filter (once re-ingested), and the ranked listing (sorted by downloads, page ~74). Before 05:42Z today the package was on none of them; after the re-ingest it is on all three. Nothing else is owed to the catalogue owner — the ranking is downloads, and per §18 the honest number is ~200/mo, not 529.
 
+### npm's README panel lags the artifact (11 Dec)
+
+Asked why npm still showed the old limitations bullet after the fix shipped in 0.2.7. The artifact was correct the whole time — three independent reads agree:
+
+| Source | Contains `82 tests` / `CONTEXT_FAIL` / `Eight fixtures`? |
+|---|---|
+| `…/-/pi-subagent-cascade-0.2.7.tgz` → `package/README.md` line 137 | yes, byte-identical to the repo file |
+| packument `readme` (15,692 chars — what npmjs.com renders) | yes; contains no `81 tests` and no `78 tests` |
+| `pi.dev/packages/@vasanthsaravanan/pi-subagent-cascade` | yes |
+
+So this is a *display* cache, not a publish defect: www.npmjs.com serves cached HTML for the README panel and needs a hard reload, and its version selector must be on `0.2.7`. The per-version packument endpoint (`/pkg/0.2.7`) carries **no** `readme` field at all — only the top-level packument does, which is why grepping the wrong endpoint looks like "the readme is missing". Verify with the top-level document, never the version document.
+
 ### 0.2.6 — front page at last, and the two crawl paths (2 Dec, 06:07Z)
 
 Asked a third time "I should see my package on pi.dev/packages". The answer was to give the catalogue something new to index: `0.2.6` ships a gallery preview (`pi.image`, `assets/preview.png`, 1200×630, rendered from `assets/preview.svg` with headless Chrome at `--window-size=1200,630`; `qlmanage` was rejected because it renders square and upscales the SVG to 1200×1200).
