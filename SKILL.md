@@ -10,7 +10,7 @@ Last updated: 2026-12-24 (UTC)
 | | |
 |---|---|
 | Package | `@vasanthsaravanan/pi-subagent-cascade` |
-| Status | **0.2.7 published 11 Dec 2026; 0.2.8 prepared 24 Dec 2026** — 82 tests, 8 fixtures. `0.2.8` fixes version metadata drift (`skills/subagent-router/SKILL.md` and `package-lock.json` still said 0.2.3) and updates the publish workflow actions to v5; publishing from tag `v0.2.8` via OIDC trusted publishing (§20) |
+| Status | **published 24 Dec 2026** — `0.2.8` is `latest` (0.2.4 deprecated, 0.2.3 superseded), 82 tests, 8 fixtures. `0.2.8` fixes version metadata drift (`skills/subagent-router/SKILL.md` and `package-lock.json` still said 0.2.3) and updates the publish workflow actions to v5; published from CI with OIDC trusted publishing and a SLSA provenance attestation (§20). Listed in the pi.dev catalogue since 2 Dec (§16) |
 | Repo | github.com/VasanthSaravanann/pi-subagent-cascade (public) |
 | Verified against | pi-coding-agent 1.6.0, pi-subagents 0.90.0, pi-subagent-model-router 0.3.0, vitest 3.2.7 |
 | Lineage | `subagent_routers.md` → `plan.md` → `execution-plan.md` → this file |
@@ -721,4 +721,11 @@ Verification before publish:
 - `npm pack --dry-run` → version `0.2.8`, 23 files, 123.5 kB.
 - Release credential: a fresh granular token was validated read-only (`GET /-/whoami` 200 user `vasanthsaravanan`; token list reported `bypass_2fa: true`, expiry 2026-12-26) but the release path remains GitHub OIDC trusted publishing via tag `v0.2.8` (§19); the token is not stored in the repo or the workflow.
 
-Publish evidence is appended below once the tag-triggered workflow completes.
+Publish evidence (24 Dec 2026):
+
+- Commit `c81f8d2`, annotated tag `v0.2.8` pushed to `origin/main` at 01:35:48Z.
+- Publish workflow run `51483806401` completed green in 34 s: `npm ci`, `npm run check` (82 tests), tag/version guard and `npm publish --provenance --access public` all passed.
+- Registry reported `202` "being processed" at 01:36:16Z; the cache-busted packument showed `latest: 0.2.8` at 01:40:24Z (about 4 minutes later), matching the processing delay caveat in §13.2.
+- `npm view @vasanthsaravanan/pi-subagent-cascade@0.2.8`: `version: 0.2.8`, `latest: 0.2.8`, `dist.shasum: f086bcb01da54b875fc239382ee89968e156df43`, attestations include SLSA provenance v1. Publish log transparency log index `4573010392`.
+- Registry tarball verified locally: 23 files, `package.json` version `0.2.8`, shipped skill `metadata.version` `"0.2.8"`, `CHANGELOG.md` starts with `## [0.2.8] - 2026-12-24`.
+- pi.dev detail page still rendered `0.2.7` when checked at ~01:41Z; the slow crawl lag observed in §16/§19 is ~70 minutes, so do not treat that as a publish failure.
