@@ -5,12 +5,12 @@
 > npm tarball by the `files` whitelist, and never loaded at runtime. It deliberately has no
 > skill frontmatter — a `name: subagent-router` header here would collide with the real skill.
 
-Last updated: 2026-12-02 (UTC)
+Last updated: 2026-12-24 (UTC)
 
 | | |
 |---|---|
 | Package | `@vasanthsaravanan/pi-subagent-cascade` |
-| Status | **published 11 Dec 2026** — `0.2.7` is `latest` (0.2.4 deprecated, 0.2.3 superseded), 82 tests, 8 fixtures. Published from CI with OIDC trusted publishing and a SLSA provenance attestation, not from a laptop token (§19). Listed in the pi.dev catalogue since 2 Dec (§16) |
+| Status | **0.2.7 published 11 Dec 2026; 0.2.8 prepared 24 Dec 2026** — 82 tests, 8 fixtures. `0.2.8` fixes version metadata drift (`skills/subagent-router/SKILL.md` and `package-lock.json` still said 0.2.3) and updates the publish workflow actions to v5; publishing from tag `v0.2.8` via OIDC trusted publishing (§20) |
 | Repo | github.com/VasanthSaravanann/pi-subagent-cascade (public) |
 | Verified against | pi-coding-agent 1.6.0, pi-subagents 0.90.0, pi-subagent-model-router 0.3.0, vitest 3.2.7 |
 | Lineage | `subagent_routers.md` → `plan.md` → `execution-plan.md` → this file |
@@ -699,3 +699,26 @@ provenance  : search.sigstore.dev/?logIndex=4346537071
 ### What is left to do by hand
 
 Nothing for a normal release: bump `package.json`, commit, `git tag -a vX.Y.Z`, `git push --follow-tags` → the workflow publishes and signs. The only manual asset is the one-time trusted-publisher declaration on npmjs.com (organization, repository `pi-subagent-cascade`, workflow filename `publish.yml`), which needs an interactive 2FA prompt and is therefore never automatable.
+
+
+## 20. 0.2.8 — version metadata sync (24 Dec 2026)
+
+Trigger: asked to release the next version. Registry showed `latest: 0.2.7` (published 2026-12-11T12:30:24Z), so the next version is `0.2.8`. The README limitation paragraph describing 8 fixtures and 82 tests was already correct and shipped in `0.2.7`; no product behaviour was changed.
+
+What was out of step before this release:
+
+| Surface | Before | After |
+|---|---|---|
+| `package.json` version | 0.2.7 | 0.2.8 |
+| `package-lock.json` root version (2 places) | 0.2.3 | 0.2.8 |
+| `skills/subagent-router/SKILL.md` `metadata.version` | 0.2.3 | 0.2.8 |
+| `.github/workflows/publish.yml` actions | `checkout@v4`, `setup-node@v4` | v5 (matches `check.yml`, drops Node 24 warning from §19) |
+| `CHANGELOG.md` | no 0.2.8 section | `## [0.2.8] - 2026-12-24` |
+
+Verification before publish:
+
+- `npm run check` → `tsc --noEmit` clean, 82/82 tests passing in 2.34 s.
+- `npm pack --dry-run` → version `0.2.8`, 23 files, 123.5 kB.
+- Release credential: a fresh granular token was validated read-only (`GET /-/whoami` 200 user `vasanthsaravanan`; token list reported `bypass_2fa: true`, expiry 2026-12-26) but the release path remains GitHub OIDC trusted publishing via tag `v0.2.8` (§19); the token is not stored in the repo or the workflow.
+
+Publish evidence is appended below once the tag-triggered workflow completes.

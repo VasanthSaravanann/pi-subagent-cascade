@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.8] - 2026-12-24
+
+### Fixed
+
+- Version metadata is back in step. `skills/subagent-router/SKILL.md` still declared `metadata.version: "0.2.3"` and `package-lock.json` still carried the root version `0.2.3` while the package was at `0.2.7`; both now match `package.json` at `0.2.8`.
+
+### Changed
+
+- Publish workflow actions updated from `checkout@v4` / `setup-node@v4` to v5, matching `check.yml` and dropping the Node 24 deprecation warning recorded in SKILL.md §19.
+- No runtime behaviour change.
+
 ## [0.2.7] - 2026-12-11
 
 ### Changed
